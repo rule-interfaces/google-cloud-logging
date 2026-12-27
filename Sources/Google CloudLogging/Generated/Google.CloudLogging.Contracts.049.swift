@@ -1,0 +1,28 @@
+import Google_CloudLogging_Contracts_1
+public import Google_CloudLogging_Types
+
+extension Google.CloudLogging.Path.Folder.Location.Bucket {
+    public struct Link: Sendable {
+        package let contract: GoogleCloudLoggingContracts.API
+        package let folderId: String
+        package let locationId: String
+        package let bucketId: String
+        package let linkId: String
+    }
+}
+
+extension Google.CloudLogging.Path.Folder.Location.Bucket {
+    public func link(_ linkId: String) -> Google.CloudLogging.Path.Folder.Location.Bucket.Link {
+        .init(contract: contract, folderId: folderId, locationId: locationId, bucketId: bucketId, linkId: linkId)
+    }
+}
+
+extension Google.CloudLogging.Path.Folder.Location.Bucket.Link {
+    public func get() async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Link {
+        try await self.contract.folders.locations.buckets.links.get(folderId: self.folderId, locationId: self.locationId, bucketId: self.bucketId, linkId: self.linkId)
+    }
+
+    public func delete() async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation {
+        try await self.contract.folders.locations.buckets.links.delete(folderId: self.folderId, locationId: self.locationId, bucketId: self.bucketId, linkId: self.linkId)
+    }
+}

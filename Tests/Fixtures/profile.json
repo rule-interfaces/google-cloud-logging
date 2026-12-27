@@ -1,0 +1,14 @@
+{
+  "namespace": "Google.CloudLogging",
+  "module": "Google CloudLogging",
+  "root": "/v2",
+  "spelling": {"verb": ":"},
+  "steps": {
+    "/v2/{parent_type}/{parent_id}": "parent"
+  },
+  "types": {
+    "Explicit": "ExplicitBuckets",
+    "Exponential": "ExponentialBuckets",
+    "Linear": "LinearBuckets"
+  }
+}
