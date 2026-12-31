@@ -33,7 +33,12 @@ extension GoogleCloudLoggingContracts2.Projects.Locations {
                 _ query: GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request.CreateQuery,
                 _ request: GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request.Create
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.SavedQuery
-            func get(projectId: String, locationId: String, savedQueryId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.SavedQuery
+            func get(
+                projectId: String,
+                locationId: String,
+                savedQueryId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.SavedQuery
             func update(
                 projectId: String,
                 locationId: String,
@@ -85,6 +90,7 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Get: HTTP
         \.locationId
         "savedQueries"
         \.savedQueryId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request.GetQuery.self)
     }
 }
 
@@ -128,11 +134,13 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.filter = filter
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }
@@ -142,9 +150,11 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
     public struct CreateQuery: Hashable, Sendable, Form.Coded {
         @Named("savedQueryId")
         public var savedQueryId: String?
+        public var fields: String?
 
-        public init(savedQueryId: String? = nil) {
+        public init(savedQueryId: String? = nil, fields: String? = nil) {
             self.savedQueryId = savedQueryId
+            self.fields = fields
         }
     }
 }
@@ -166,6 +176,7 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
         public var updateTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>?
         public var visibility: GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request.Create.Visibility?
 
+        @inline(never)
         public init(
             createTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
             description: String? = nil,
@@ -190,12 +201,25 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
 
 extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }
@@ -217,6 +241,7 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request {
         public var updateTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>?
         public var visibility: GoogleCloudLoggingContracts2.Projects.Locations.SavedQueries.Request.Update.Visibility?
 
+        @inline(never)
         public init(
             createTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
             description: String? = nil,

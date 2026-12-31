@@ -26,8 +26,16 @@ extension GoogleCloudLoggingContracts2.Projects {
                 projectId: String,
                 _ query: GoogleCloudLoggingContracts2.Projects.Exclusions.Request.ListQuery
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListExclusionsResponse
-            func create(projectId: String, _ request: GoogleCloudLoggingContracts2.Projects.Exclusions.Request.Create) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
-            func get(projectId: String, exclusionId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
+            func create(
+                projectId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Exclusions.Request.CreateQuery,
+                _ request: GoogleCloudLoggingContracts2.Projects.Exclusions.Request.Create
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
+            func get(
+                projectId: String,
+                exclusionId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Exclusions.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
             func update(
                 projectId: String,
                 exclusionId: String,
@@ -59,6 +67,7 @@ extension GoogleCloudLoggingContracts2.Projects.Exclusions.Create: HTTP.Operatio
         "v2/projects"
         \.projectId
         "exclusions"
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Exclusions.Request.CreateQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts2.Projects.Exclusions.Request.Create.self)
     }
 }
@@ -71,6 +80,7 @@ extension GoogleCloudLoggingContracts2.Projects.Exclusions.Get: HTTP.Operation {
         \.projectId
         "exclusions"
         \.exclusionId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Exclusions.Request.GetQuery.self)
     }
 }
 
@@ -109,10 +119,23 @@ extension GoogleCloudLoggingContracts2.Projects.Exclusions.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Exclusions.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct CreateQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }
@@ -149,12 +172,25 @@ extension GoogleCloudLoggingContracts2.Projects.Exclusions.Request {
 
 extension GoogleCloudLoggingContracts2.Projects.Exclusions.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Exclusions.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

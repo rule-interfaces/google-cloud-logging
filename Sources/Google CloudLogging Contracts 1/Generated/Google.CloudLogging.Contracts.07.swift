@@ -50,7 +50,12 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations {
                 _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request.CreateAsyncQuery,
                 _ request: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request.CreateAsync
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation
-            func get(billingAccountId: String, locationId: String, bucketId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogBucket
+            func get(
+                billingAccountId: String,
+                locationId: String,
+                bucketId: String,
+                _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogBucket
             func update(
                 billingAccountId: String,
                 locationId: String,
@@ -116,6 +121,7 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Get: HT
         \.locationId
         "buckets"
         \.bucketId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request.GetQuery.self)
     }
 }
 
@@ -187,10 +193,12 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }
@@ -200,9 +208,11 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request
     public struct CreateQuery: Hashable, Sendable, Form.Coded {
         @Named("bucketId")
         public var bucketId: String?
+        public var fields: String?
 
-        public init(bucketId: String? = nil) {
+        public init(bucketId: String? = nil, fields: String? = nil) {
             self.bucketId = bucketId
+            self.fields = fields
         }
     }
 }
@@ -263,9 +273,11 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request
     public struct CreateAsyncQuery: Hashable, Sendable, Form.Coded {
         @Named("bucketId")
         public var bucketId: String?
+        public var fields: String?
 
-        public init(bucketId: String? = nil) {
+        public init(bucketId: String? = nil, fields: String? = nil) {
             self.bucketId = bucketId
+            self.fields = fields
         }
     }
 }
@@ -323,12 +335,25 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request
 
 extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }
@@ -389,9 +414,11 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Request
     public struct UpdateAsyncQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

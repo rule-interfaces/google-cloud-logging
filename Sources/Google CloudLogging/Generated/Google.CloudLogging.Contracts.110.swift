@@ -1,10 +1,8 @@
-public import Coder
 import Google_CloudLogging_Contracts_1
 public import Google_CloudLogging_Types
-public import IETF_RFC_3339
 
 extension Google.CloudLogging.Path.Parent {
-    public struct Exclusions: Sendable {
+    public struct Locations: Sendable {
         package let contract: GoogleCloudLoggingContracts.API
         package let parentType: String
         package let parentId: String
@@ -12,30 +10,21 @@ extension Google.CloudLogging.Path.Parent {
 }
 
 extension Google.CloudLogging.Path.Parent {
-    public var exclusions: Google.CloudLogging.Path.Parent.Exclusions { .init(contract: contract, parentType: parentType, parentId: parentId) }
+    public var locations: Google.CloudLogging.Path.Parent.Locations { .init(contract: contract, parentType: parentType, parentId: parentId) }
 }
 
-extension Google.CloudLogging.Path.Parent.Exclusions {
-    public func list(pageSize: Int32? = nil, pageToken: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListExclusionsResponse {
-        try await self.contract.exclusions.list(
-            parentType: self.parentType,
-            parentId: self.parentId,
-            GoogleCloudLoggingContracts1.Exclusions.Request.ListQuery(pageSize: pageSize, pageToken: pageToken)
-        )
-    }
-
-    public func create(
-        createTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-        description: String? = nil,
-        disabled: Bool? = nil,
+extension Google.CloudLogging.Path.Parent.Locations {
+    public func list(
+        extraLocationTypes: [String]? = nil,
         filter: String? = nil,
-        name: String? = nil,
-        updateTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil
-    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion {
-        try await self.contract.exclusions.create(
+        pageSize: Int32? = nil,
+        pageToken: String? = nil,
+        fields: String? = nil
+    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListLocationsResponse {
+        try await self.contract.locations.list(
             parentType: self.parentType,
             parentId: self.parentId,
-            GoogleCloudLoggingContracts1.Exclusions.Request.Create(createTime: createTime, description: description, disabled: disabled, filter: filter, name: name, updateTime: updateTime)
+            GoogleCloudLoggingContracts1.Locations.Request.ListQuery(extraLocationTypes: extraLocationTypes, filter: filter, pageSize: pageSize, pageToken: pageToken, fields: fields)
         )
     }
 }

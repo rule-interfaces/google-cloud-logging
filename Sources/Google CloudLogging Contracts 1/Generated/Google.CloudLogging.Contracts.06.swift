@@ -36,7 +36,13 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets {
                 _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.CreateQuery,
                 _ request: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.Create
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView
-            func get(billingAccountId: String, locationId: String, bucketId: String, viewId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView
+            func get(
+                billingAccountId: String,
+                locationId: String,
+                bucketId: String,
+                viewId: String,
+                _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView
             func update(
                 billingAccountId: String,
                 locationId: String,
@@ -95,6 +101,7 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.G
         \.bucketId
         "views"
         \.viewId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.GetQuery.self)
     }
 }
 
@@ -141,10 +148,12 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.R
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }
@@ -154,9 +163,11 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.R
     public struct CreateQuery: Hashable, Sendable, Form.Coded {
         @Named("viewId")
         public var viewId: String?
+        public var fields: String?
 
-        public init(viewId: String? = nil) {
+        public init(viewId: String? = nil, fields: String? = nil) {
             self.viewId = viewId
+            self.fields = fields
         }
     }
 }
@@ -190,12 +201,25 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.R
 
 extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

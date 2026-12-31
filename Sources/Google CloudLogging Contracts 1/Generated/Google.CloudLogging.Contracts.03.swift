@@ -28,9 +28,14 @@ extension GoogleCloudLoggingContracts1.BillingAccounts {
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListExclusionsResponse
             func create(
                 billingAccountId: String,
+                _ query: GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.CreateQuery,
                 _ request: GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.Create
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
-            func get(billingAccountId: String, exclusionId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
+            func get(
+                billingAccountId: String,
+                exclusionId: String,
+                _ query: GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion
             func update(
                 billingAccountId: String,
                 exclusionId: String,
@@ -62,6 +67,7 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Create: HTTP.O
         "v2/billingAccounts"
         \.billingAccountId
         "exclusions"
+        HTTP.Query.form(GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.CreateQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.Create.self)
     }
 }
@@ -74,6 +80,7 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Get: HTTP.Oper
         \.billingAccountId
         "exclusions"
         \.exclusionId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.GetQuery.self)
     }
 }
 
@@ -112,10 +119,23 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct CreateQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }
@@ -152,12 +172,25 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request {
 
 extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

@@ -1,8 +1,8 @@
-import Google_CloudLogging_Contracts_1
+import Google_CloudLogging_Contracts_2
 public import Google_CloudLogging_Types
 
 extension Google.CloudLogging.Path.Parent {
-    public struct Locations: Sendable {
+    public struct Logs: Sendable {
         package let contract: GoogleCloudLoggingContracts.API
         package let parentType: String
         package let parentId: String
@@ -10,20 +10,20 @@ extension Google.CloudLogging.Path.Parent {
 }
 
 extension Google.CloudLogging.Path.Parent {
-    public var locations: Google.CloudLogging.Path.Parent.Locations { .init(contract: contract, parentType: parentType, parentId: parentId) }
+    public var logs: Google.CloudLogging.Path.Parent.Logs { .init(contract: contract, parentType: parentType, parentId: parentId) }
 }
 
-extension Google.CloudLogging.Path.Parent.Locations {
+extension Google.CloudLogging.Path.Parent.Logs {
     public func list(
-        extraLocationTypes: [String]? = nil,
-        filter: String? = nil,
         pageSize: Int32? = nil,
-        pageToken: String? = nil
-    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListLocationsResponse {
-        try await self.contract.locations.list(
+        pageToken: String? = nil,
+        resourceNames: [String]? = nil,
+        fields: String? = nil
+    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListLogsResponse {
+        try await self.contract.logs.list(
             parentType: self.parentType,
             parentId: self.parentId,
-            GoogleCloudLoggingContracts1.Locations.Request.ListQuery(extraLocationTypes: extraLocationTypes, filter: filter, pageSize: pageSize, pageToken: pageToken)
+            GoogleCloudLoggingContracts2.Logs.Request.ListQuery(pageSize: pageSize, pageToken: pageToken, resourceNames: resourceNames, fields: fields)
         )
     }
 }

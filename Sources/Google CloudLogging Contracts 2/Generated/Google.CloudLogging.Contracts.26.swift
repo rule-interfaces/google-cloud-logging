@@ -16,7 +16,12 @@ extension GoogleCloudLoggingContracts2.Projects.Locations {
     public struct Operations: Operations.Interface, Sendable {
         public protocol Interface {
             func cancel(projectId: String, locationId: String, operationId: String, _ request: JSON) async throws(Google.CloudLogging.Failure)
-            func get(projectId: String, locationId: String, operationId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation
+            func get(
+                projectId: String,
+                locationId: String,
+                operationId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Locations.Operations.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation
             func list(
                 projectId: String,
                 locationId: String,
@@ -52,6 +57,7 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.Operations.Get: HTTP.O
         \.locationId
         "operations"
         \.operationId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Locations.Operations.Request.GetQuery.self)
     }
 }
 
@@ -74,6 +80,17 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.Operations {
 
 extension GoogleCloudLoggingContracts2.Projects.Locations.Operations.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Locations.Operations.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct ListQuery: Hashable, Sendable, Form.Coded {
         public var filter: String?
         @Named("pageSize")
@@ -82,12 +99,14 @@ extension GoogleCloudLoggingContracts2.Projects.Locations.Operations.Request {
         public var pageToken: String?
         @Named("returnPartialSuccess")
         public var returnPartialSuccess: Bool?
+        public var fields: String?
 
-        public init(filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, returnPartialSuccess: Bool? = nil) {
+        public init(filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, returnPartialSuccess: Bool? = nil, fields: String? = nil) {
             self.filter = filter
             self.pageSize = pageSize
             self.pageToken = pageToken
             self.returnPartialSuccess = returnPartialSuccess
+            self.fields = fields
         }
     }
 }

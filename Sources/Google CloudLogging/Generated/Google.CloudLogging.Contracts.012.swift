@@ -1,45 +1,28 @@
-public import Coder
 import Google_CloudLogging_Contracts_1
 public import Google_CloudLogging_Types
-public import IETF_RFC_3339
 
 extension Google.CloudLogging.Path.BillingAccount {
-    public struct Exclusions: Sendable {
+    public struct Locations: Sendable {
         package let contract: GoogleCloudLoggingContracts.API
         package let billingAccountId: String
     }
 }
 
 extension Google.CloudLogging.Path.BillingAccount {
-    public var exclusions: Google.CloudLogging.Path.BillingAccount.Exclusions { .init(contract: contract, billingAccountId: billingAccountId) }
+    public var locations: Google.CloudLogging.Path.BillingAccount.Locations { .init(contract: contract, billingAccountId: billingAccountId) }
 }
 
-extension Google.CloudLogging.Path.BillingAccount.Exclusions {
-    public func list(pageSize: Int32? = nil, pageToken: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListExclusionsResponse {
-        try await self.contract.billingAccounts.exclusions.list(
-            billingAccountId: self.billingAccountId,
-            GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.ListQuery(pageSize: pageSize, pageToken: pageToken)
-        )
-    }
-
-    public func create(
-        createTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-        description: String? = nil,
-        disabled: Bool? = nil,
+extension Google.CloudLogging.Path.BillingAccount.Locations {
+    public func list(
+        extraLocationTypes: [String]? = nil,
         filter: String? = nil,
-        name: String? = nil,
-        updateTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil
-    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion {
-        try await self.contract.billingAccounts.exclusions.create(
+        pageSize: Int32? = nil,
+        pageToken: String? = nil,
+        fields: String? = nil
+    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListLocationsResponse {
+        try await self.contract.billingAccounts.locations.list(
             billingAccountId: self.billingAccountId,
-            GoogleCloudLoggingContracts1.BillingAccounts.Exclusions.Request.Create(
-                createTime: createTime,
-                description: description,
-                disabled: disabled,
-                filter: filter,
-                name: name,
-                updateTime: updateTime
-            )
+            GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request.ListQuery(extraLocationTypes: extraLocationTypes, filter: filter, pageSize: pageSize, pageToken: pageToken, fields: fields)
         )
     }
 }

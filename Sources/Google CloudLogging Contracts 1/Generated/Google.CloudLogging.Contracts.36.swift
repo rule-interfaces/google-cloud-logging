@@ -17,7 +17,12 @@ extension GoogleCloudLoggingContracts1 {
         public protocol Interface {
             var buckets: GoogleCloudLoggingContracts1.Locations.Buckets { get }
             var operations: GoogleCloudLoggingContracts1.Locations.Operations { get }
-            func get(parentType: String, parentId: String, locationId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Location
+            func get(
+                parentType: String,
+                parentId: String,
+                locationId: String,
+                _ query: GoogleCloudLoggingContracts1.Locations.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Location
             func list(
                 parentType: String,
                 parentId: String,
@@ -39,6 +44,7 @@ extension GoogleCloudLoggingContracts1.Locations.Get: HTTP.Operation {
         \.parentId
         "locations"
         \.locationId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Locations.Request.GetQuery.self)
     }
 }
 
@@ -61,6 +67,17 @@ extension GoogleCloudLoggingContracts1.Locations {
 
 extension GoogleCloudLoggingContracts1.Locations.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Locations.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct ListQuery: Hashable, Sendable, Form.Coded {
         @Named("extraLocationTypes")
         public var extraLocationTypes: [String]?
@@ -69,12 +86,14 @@ extension GoogleCloudLoggingContracts1.Locations.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(extraLocationTypes: [String]? = nil, filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(extraLocationTypes: [String]? = nil, filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.extraLocationTypes = extraLocationTypes
             self.filter = filter
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }

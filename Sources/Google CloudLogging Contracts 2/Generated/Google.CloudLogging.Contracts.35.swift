@@ -20,7 +20,11 @@ extension GoogleCloudLoggingContracts2 {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct CmekSettings: CmekSettings.Interface, Sendable {
         public protocol Interface {
-            func get(parentType: String, parentId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.CmekSettings
+            func get(
+                parentType: String,
+                parentId: String,
+                _ query: GoogleCloudLoggingContracts2.CmekSettings.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.CmekSettings
             func update(
                 parentType: String,
                 parentId: String,
@@ -42,6 +46,7 @@ extension GoogleCloudLoggingContracts2.CmekSettings.Get: HTTP.Operation {
         \.parentType
         \.parentId
         "cmekSettings"
+        HTTP.Query.form(GoogleCloudLoggingContracts2.CmekSettings.Request.GetQuery.self)
     }
 }
 
@@ -65,12 +70,25 @@ extension GoogleCloudLoggingContracts2.CmekSettings {
 
 extension GoogleCloudLoggingContracts2.CmekSettings.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.CmekSettings.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

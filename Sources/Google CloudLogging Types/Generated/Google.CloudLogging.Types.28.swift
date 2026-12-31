@@ -45,6 +45,7 @@ extension Google.CloudLogging {
         @Named("traceSampled")
         public var traceSampled: Bool?
 
+        @inline(never)
         public init(
             apphub: Google.CloudLogging.AppHub? = nil,
             apphubDestination: Google.CloudLogging.AppHub? = nil,

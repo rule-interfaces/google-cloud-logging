@@ -19,7 +19,11 @@ extension GoogleCloudLoggingContracts2.Organizations {
             var operations: GoogleCloudLoggingContracts2.Organizations.Locations.Operations { get }
             var recentQueries: GoogleCloudLoggingContracts2.Organizations.Locations.RecentQueries { get }
             var savedQueries: GoogleCloudLoggingContracts2.Organizations.Locations.SavedQueries { get }
-            func get(organizationId: String, locationId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Location
+            func get(
+                organizationId: String,
+                locationId: String,
+                _ query: GoogleCloudLoggingContracts2.Organizations.Locations.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Location
             func list(
                 organizationId: String,
                 _ query: GoogleCloudLoggingContracts2.Organizations.Locations.Request.ListQuery
@@ -38,6 +42,7 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Get: HTTP.Operati
         \.organizationId
         "locations"
         \.locationId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Organizations.Locations.Request.GetQuery.self)
     }
 }
 
@@ -58,6 +63,17 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations {
 
 extension GoogleCloudLoggingContracts2.Organizations.Locations.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Organizations.Locations.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct ListQuery: Hashable, Sendable, Form.Coded {
         @Named("extraLocationTypes")
         public var extraLocationTypes: [String]?
@@ -66,12 +82,14 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(extraLocationTypes: [String]? = nil, filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(extraLocationTypes: [String]? = nil, filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.extraLocationTypes = extraLocationTypes
             self.filter = filter
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }

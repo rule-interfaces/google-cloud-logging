@@ -1,34 +1,33 @@
-public import Google_CloudLogging_Contracts_2
+import Google_CloudLogging_Contracts_2
 public import Google_CloudLogging_Types
+public import JSON
 
 extension Google.CloudLogging.Path.Organization.Location {
-    public struct LogScope: Sendable {
+    public struct Operation: Sendable {
         package let contract: GoogleCloudLoggingContracts.API
         package let organizationId: String
         package let locationId: String
-        package let logScopeId: String
+        package let operationId: String
     }
 }
 
 extension Google.CloudLogging.Path.Organization.Location {
-    public func logScope(_ logScopeId: String) -> Google.CloudLogging.Path.Organization.Location.LogScope {
-        .init(contract: contract, organizationId: organizationId, locationId: locationId, logScopeId: logScopeId)
+    public func operation(_ operationId: String) -> Google.CloudLogging.Path.Organization.Location.Operation {
+        .init(contract: contract, organizationId: organizationId, locationId: locationId, operationId: operationId)
     }
 }
 
-extension Google.CloudLogging.Path.Organization.Location.LogScope {
-    public func get() async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogScope {
-        try await self.contract.organizations.locations.logScopes.get(organizationId: self.organizationId, locationId: self.locationId, logScopeId: self.logScopeId)
+extension Google.CloudLogging.Path.Organization.Location.Operation {
+    public func cancel(_ request: JSON) async throws(Google.CloudLogging.Failure) {
+        try await self.contract.organizations.locations.operations.cancel(organizationId: self.organizationId, locationId: self.locationId, operationId: self.operationId, request)
     }
 
-    public func update(
-        _ query: GoogleCloudLoggingContracts2.Organizations.Locations.LogScopes.Request.UpdateQuery,
-        _ request: GoogleCloudLoggingContracts2.Organizations.Locations.LogScopes.Request.Update
-    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogScope {
-        try await self.contract.organizations.locations.logScopes.update(organizationId: self.organizationId, locationId: self.locationId, logScopeId: self.logScopeId, query, request)
-    }
-
-    public func delete() async throws(Google.CloudLogging.Failure) {
-        try await self.contract.organizations.locations.logScopes.delete(organizationId: self.organizationId, locationId: self.locationId, logScopeId: self.logScopeId)
+    public func get(fields: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation {
+        try await self.contract.organizations.locations.operations.get(
+            organizationId: self.organizationId,
+            locationId: self.locationId,
+            operationId: self.operationId,
+            GoogleCloudLoggingContracts2.Organizations.Locations.Operations.Request.GetQuery(fields: fields)
+        )
     }
 }

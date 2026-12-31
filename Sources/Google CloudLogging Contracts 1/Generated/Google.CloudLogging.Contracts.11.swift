@@ -18,7 +18,11 @@ extension GoogleCloudLoggingContracts1.BillingAccounts {
             var operations: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Operations { get }
             var recentQueries: GoogleCloudLoggingContracts1.BillingAccounts.Locations.RecentQueries { get }
             var savedQueries: GoogleCloudLoggingContracts1.BillingAccounts.Locations.SavedQueries { get }
-            func get(billingAccountId: String, locationId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Location
+            func get(
+                billingAccountId: String,
+                locationId: String,
+                _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Location
             func list(
                 billingAccountId: String,
                 _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request.ListQuery
@@ -37,6 +41,7 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Get: HTTP.Opera
         \.billingAccountId
         "locations"
         \.locationId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request.GetQuery.self)
     }
 }
 
@@ -57,6 +62,17 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations {
 
 extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct ListQuery: Hashable, Sendable, Form.Coded {
         @Named("extraLocationTypes")
         public var extraLocationTypes: [String]?
@@ -65,12 +81,14 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(extraLocationTypes: [String]? = nil, filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(extraLocationTypes: [String]? = nil, filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.extraLocationTypes = extraLocationTypes
             self.filter = filter
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }

@@ -19,7 +19,7 @@ extension GoogleCloudLoggingContracts1.Folders {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Settings: Settings.Interface, Sendable {
         public protocol Interface {
-            func get(folderId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Settings
+            func get(folderId: String, _ query: GoogleCloudLoggingContracts1.Folders.Settings.Request.GetQuery) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Settings
             func update(
                 folderId: String,
                 _ query: GoogleCloudLoggingContracts1.Folders.Settings.Request.UpdateQuery,
@@ -38,6 +38,7 @@ extension GoogleCloudLoggingContracts1.Folders.Settings.Get: HTTP.Operation {
         "v2/folders"
         \.folderId
         "settings"
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Folders.Settings.Request.GetQuery.self)
     }
 }
 
@@ -59,12 +60,25 @@ extension GoogleCloudLoggingContracts1.Folders.Settings {
 
 extension GoogleCloudLoggingContracts1.Folders.Settings.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Folders.Settings.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

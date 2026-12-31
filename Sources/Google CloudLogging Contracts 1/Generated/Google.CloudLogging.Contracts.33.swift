@@ -29,6 +29,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets {
                 locationId: String,
                 bucketId: String,
                 viewId: String,
+                _ query: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.GetIamPolicyQuery,
                 _ request: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.GetIamPolicy
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Policy
             func setIamPolicy(
@@ -37,6 +38,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets {
                 locationId: String,
                 bucketId: String,
                 viewId: String,
+                _ query: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.SetIamPolicyQuery,
                 _ request: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.SetIamPolicy
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Policy
             func testIamPermissions(
@@ -45,6 +47,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets {
                 locationId: String,
                 bucketId: String,
                 viewId: String,
+                _ query: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.TestIamPermissionsQuery,
                 _ request: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.TestIamPermissions
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.TestIamPermissionsResponse
             func list(
@@ -62,7 +65,14 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets {
                 _ query: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.CreateQuery,
                 _ request: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.Create
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView
-            func get(parentType: String, parentId: String, locationId: String, bucketId: String, viewId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView
+            func get(
+                parentType: String,
+                parentId: String,
+                locationId: String,
+                bucketId: String,
+                viewId: String,
+                _ query: GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView
             func update(
                 parentType: String,
                 parentId: String,
@@ -143,6 +153,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Get: HTTP.Operati
         \.bucketId
         "views"
         \.viewId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.GetQuery.self)
     }
 }
 
@@ -210,6 +221,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.GetIamPolicy: HTT
         \.bucketId
         "views"
         HTTP.Segment.Value<String>(ending: ":getIamPolicy")
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.GetIamPolicyQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.GetIamPolicy.self)
     }
 }
@@ -232,6 +244,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.SetIamPolicy: HTT
         \.bucketId
         "views"
         HTTP.Segment.Value<String>(ending: ":setIamPolicy")
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.SetIamPolicyQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.SetIamPolicy.self)
     }
 }
@@ -254,6 +267,7 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.TestIamPermission
         \.bucketId
         "views"
         HTTP.Segment.Value<String>(ending: ":testIamPermissions")
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.TestIamPermissionsQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request.TestIamPermissions.self)
     }
 }
@@ -269,10 +283,12 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }
@@ -282,9 +298,11 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
     public struct CreateQuery: Hashable, Sendable, Form.Coded {
         @Named("viewId")
         public var viewId: String?
+        public var fields: String?
 
-        public init(viewId: String? = nil) {
+        public init(viewId: String? = nil, fields: String? = nil) {
             self.viewId = viewId
+            self.fields = fields
         }
     }
 }
@@ -318,12 +336,25 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
 
 extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct UpdateQuery: Hashable, Sendable, Form.Coded {
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }
@@ -356,12 +387,34 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
 }
 
 extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct GetIamPolicyQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
     @Coded(keys: .snake, nulls: .omitted)
     public struct GetIamPolicy: Hashable, Sendable, JSON.Coded {
         public var options: Google.CloudLogging.GetPolicyOptions?
 
         public init(options: Google.CloudLogging.GetPolicyOptions? = nil) {
             self.options = options
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct SetIamPolicyQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }
@@ -376,6 +429,17 @@ extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
         public init(policy: Google.CloudLogging.Policy, updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
             self.policy = policy
             self.updateMask = updateMask
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Locations.Buckets.Views.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct TestIamPermissionsQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }

@@ -23,11 +23,20 @@ extension GoogleCloudLoggingContracts2.Projects {
                 projectId: String,
                 _ query: GoogleCloudLoggingContracts2.Projects.Metrics.Request.ListQuery
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListLogMetricsResponse
-            func create(projectId: String, _ request: GoogleCloudLoggingContracts2.Projects.Metrics.Request.Create) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogMetric
-            func get(projectId: String, metricId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogMetric
+            func create(
+                projectId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Metrics.Request.CreateQuery,
+                _ request: GoogleCloudLoggingContracts2.Projects.Metrics.Request.Create
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogMetric
+            func get(
+                projectId: String,
+                metricId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Metrics.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogMetric
             func replace(
                 projectId: String,
                 metricId: String,
+                _ query: GoogleCloudLoggingContracts2.Projects.Metrics.Request.ReplaceQuery,
                 _ request: GoogleCloudLoggingContracts2.Projects.Metrics.Request.Replace
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogMetric
             func delete(projectId: String, metricId: String) async throws(Google.CloudLogging.Failure)
@@ -55,6 +64,7 @@ extension GoogleCloudLoggingContracts2.Projects.Metrics.Create: HTTP.Operation {
         "v2/projects"
         \.projectId
         "metrics"
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Metrics.Request.CreateQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts2.Projects.Metrics.Request.Create.self)
     }
 }
@@ -67,6 +77,7 @@ extension GoogleCloudLoggingContracts2.Projects.Metrics.Get: HTTP.Operation {
         \.projectId
         "metrics"
         \.metricId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Metrics.Request.GetQuery.self)
     }
 }
 
@@ -78,6 +89,7 @@ extension GoogleCloudLoggingContracts2.Projects.Metrics.Replace: HTTP.Operation 
         \.projectId
         "metrics"
         \.metricId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Projects.Metrics.Request.ReplaceQuery.self)
         HTTP.Body.json(GoogleCloudLoggingContracts2.Projects.Metrics.Request.Replace.self)
     }
 }
@@ -104,10 +116,23 @@ extension GoogleCloudLoggingContracts2.Projects.Metrics.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Metrics.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct CreateQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }
@@ -165,6 +190,28 @@ extension GoogleCloudLoggingContracts2.Projects.Metrics.Request {
             self.updateTime = updateTime
             self.valueExtractor = valueExtractor
             self.version = version
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Metrics.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Projects.Metrics.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct ReplaceQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }

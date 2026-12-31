@@ -32,8 +32,20 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets {
                 _ query: GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request.CreateQuery,
                 _ request: GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request.Create
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation
-            func get(organizationId: String, locationId: String, bucketId: String, linkId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Link
-            func delete(organizationId: String, locationId: String, bucketId: String, linkId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation
+            func get(
+                organizationId: String,
+                locationId: String,
+                bucketId: String,
+                linkId: String,
+                _ query: GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request.GetQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Link
+            func delete(
+                organizationId: String,
+                locationId: String,
+                bucketId: String,
+                linkId: String,
+                _ query: GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request.DeleteQuery
+            ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation
         }
     }
 }
@@ -83,6 +95,7 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Get
         \.bucketId
         "links"
         \.linkId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request.GetQuery.self)
     }
 }
 
@@ -98,6 +111,7 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Del
         \.bucketId
         "links"
         \.linkId
+        HTTP.Query.form(GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request.DeleteQuery.self)
     }
 }
 
@@ -112,10 +126,12 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Req
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }
@@ -125,9 +141,11 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Req
     public struct CreateQuery: Hashable, Sendable, Form.Coded {
         @Named("linkId")
         public var linkId: String?
+        public var fields: String?
 
-        public init(linkId: String? = nil) {
+        public init(linkId: String? = nil, fields: String? = nil) {
             self.linkId = linkId
+            self.fields = fields
         }
     }
 }
@@ -156,6 +174,28 @@ extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Req
             self.description = description
             self.lifecycleState = lifecycleState
             self.name = name
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts2.Organizations.Locations.Buckets.Links.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct DeleteQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
         }
     }
 }

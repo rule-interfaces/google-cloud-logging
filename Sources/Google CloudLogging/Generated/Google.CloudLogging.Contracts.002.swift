@@ -7,3 +7,13 @@ extension Google.CloudLogging {
         public init(_ api: GoogleCloudLoggingContracts.API) { contract = api }
     }
 }
+
+extension Google.CloudLogging.Path {
+    public struct BillingAccounts: Sendable {
+        package let contract: GoogleCloudLoggingContracts.API
+    }
+}
+
+extension Google.CloudLogging.Path {
+    public var billingAccounts: Google.CloudLogging.Path.BillingAccounts { .init(contract: contract) }
+}

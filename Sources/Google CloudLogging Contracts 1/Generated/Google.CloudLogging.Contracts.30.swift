@@ -28,7 +28,7 @@ extension GoogleCloudLoggingContracts1.Folders {
                 _ query: GoogleCloudLoggingContracts1.Folders.Sinks.Request.CreateQuery,
                 _ request: GoogleCloudLoggingContracts1.Folders.Sinks.Request.Create
             ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogSink
-            func get(folderId: String, sinkId: String) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogSink
+            func get(folderId: String, sinkId: String, _ query: GoogleCloudLoggingContracts1.Folders.Sinks.Request.GetQuery) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogSink
             func replace(
                 folderId: String,
                 sinkId: String,
@@ -79,6 +79,7 @@ extension GoogleCloudLoggingContracts1.Folders.Sinks.Get: HTTP.Operation {
         \.folderId
         "sinks"
         \.sinkId
+        HTTP.Query.form(GoogleCloudLoggingContracts1.Folders.Sinks.Request.GetQuery.self)
     }
 }
 
@@ -131,11 +132,13 @@ extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
         public var pageSize: Int32?
         @Named("pageToken")
         public var pageToken: String?
+        public var fields: String?
 
-        public init(filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil) {
+        public init(filter: String? = nil, pageSize: Int32? = nil, pageToken: String? = nil, fields: String? = nil) {
             self.filter = filter
             self.pageSize = pageSize
             self.pageToken = pageToken
+            self.fields = fields
         }
     }
 }
@@ -147,10 +150,12 @@ extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
         public var customWriterIdentity: String?
         @Named("uniqueWriterIdentity")
         public var uniqueWriterIdentity: Bool?
+        public var fields: String?
 
-        public init(customWriterIdentity: String? = nil, uniqueWriterIdentity: Bool? = nil) {
+        public init(customWriterIdentity: String? = nil, uniqueWriterIdentity: Bool? = nil, fields: String? = nil) {
             self.customWriterIdentity = customWriterIdentity
             self.uniqueWriterIdentity = uniqueWriterIdentity
+            self.fields = fields
         }
     }
 }
@@ -217,6 +222,17 @@ extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
 
 extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
     @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var fields: String?
+
+        public init(fields: String? = nil) {
+            self.fields = fields
+        }
+    }
+}
+
+extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
+    @Form(keys: .snake, arrays: .repeated)
     public struct ReplaceQuery: Hashable, Sendable, Form.Coded {
         @Named("customWriterIdentity")
         public var customWriterIdentity: String?
@@ -224,11 +240,13 @@ extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
         public var uniqueWriterIdentity: Bool?
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(customWriterIdentity: String? = nil, uniqueWriterIdentity: Bool? = nil, updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(customWriterIdentity: String? = nil, uniqueWriterIdentity: Bool? = nil, updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.customWriterIdentity = customWriterIdentity
             self.uniqueWriterIdentity = uniqueWriterIdentity
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }
@@ -302,11 +320,13 @@ extension GoogleCloudLoggingContracts1.Folders.Sinks.Request {
         public var uniqueWriterIdentity: Bool?
         @Named("updateMask")
         public var updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>?
+        public var fields: String?
 
-        public init(customWriterIdentity: String? = nil, uniqueWriterIdentity: Bool? = nil, updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil) {
+        public init(customWriterIdentity: String? = nil, uniqueWriterIdentity: Bool? = nil, updateMask: Coder::Coder.Text<Google.ProtocolBuffers.FieldMask>? = nil, fields: String? = nil) {
             self.customWriterIdentity = customWriterIdentity
             self.uniqueWriterIdentity = uniqueWriterIdentity
             self.updateMask = updateMask
+            self.fields = fields
         }
     }
 }

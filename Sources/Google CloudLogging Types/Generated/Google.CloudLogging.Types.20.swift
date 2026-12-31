@@ -22,6 +22,7 @@ extension Google.CloudLogging {
         public var updateTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>?
         public var visibility: Google.CloudLogging.SavedQuery.Visibility?
 
+        @inline(never)
         public init(
             createTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
             description: String? = nil,

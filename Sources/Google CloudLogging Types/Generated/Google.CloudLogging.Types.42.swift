@@ -16,6 +16,7 @@ extension Google.CloudLogging {
         @Named("opsAnalyticsQuery")
         public var opsAnalyticsQuery: Google.CloudLogging.OpsAnalyticsQuery?
 
+        @inline(never)
         public init(
             lastRunTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
             loggingQuery: Google.CloudLogging.LoggingQuery? = nil,

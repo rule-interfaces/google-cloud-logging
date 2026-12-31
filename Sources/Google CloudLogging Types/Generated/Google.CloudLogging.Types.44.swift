@@ -17,6 +17,7 @@ extension Google.CloudLogging {
         @Named("searchTerm")
         public var searchTerm: String?
 
+        @inline(never)
         public init(
             fieldSources: [Google.CloudLogging.FieldSource]? = nil,
             filter: Google.CloudLogging.FilterPredicate? = nil,

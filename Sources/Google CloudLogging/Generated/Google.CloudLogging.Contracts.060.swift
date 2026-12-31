@@ -1,45 +1,28 @@
-public import Coder
 import Google_CloudLogging_Contracts_2
 public import Google_CloudLogging_Types
-public import IETF_RFC_3339
 
 extension Google.CloudLogging.Path.Organization {
-    public struct Exclusions: Sendable {
+    public struct Locations: Sendable {
         package let contract: GoogleCloudLoggingContracts.API
         package let organizationId: String
     }
 }
 
 extension Google.CloudLogging.Path.Organization {
-    public var exclusions: Google.CloudLogging.Path.Organization.Exclusions { .init(contract: contract, organizationId: organizationId) }
+    public var locations: Google.CloudLogging.Path.Organization.Locations { .init(contract: contract, organizationId: organizationId) }
 }
 
-extension Google.CloudLogging.Path.Organization.Exclusions {
-    public func list(pageSize: Int32? = nil, pageToken: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListExclusionsResponse {
-        try await self.contract.organizations.exclusions.list(
-            organizationId: self.organizationId,
-            GoogleCloudLoggingContracts2.Organizations.Exclusions.Request.ListQuery(pageSize: pageSize, pageToken: pageToken)
-        )
-    }
-
-    public func create(
-        createTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-        description: String? = nil,
-        disabled: Bool? = nil,
+extension Google.CloudLogging.Path.Organization.Locations {
+    public func list(
+        extraLocationTypes: [String]? = nil,
         filter: String? = nil,
-        name: String? = nil,
-        updateTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil
-    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogExclusion {
-        try await self.contract.organizations.exclusions.create(
+        pageSize: Int32? = nil,
+        pageToken: String? = nil,
+        fields: String? = nil
+    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListLocationsResponse {
+        try await self.contract.organizations.locations.list(
             organizationId: self.organizationId,
-            GoogleCloudLoggingContracts2.Organizations.Exclusions.Request.Create(
-                createTime: createTime,
-                description: description,
-                disabled: disabled,
-                filter: filter,
-                name: name,
-                updateTime: updateTime
-            )
+            GoogleCloudLoggingContracts2.Organizations.Locations.Request.ListQuery(extraLocationTypes: extraLocationTypes, filter: filter, pageSize: pageSize, pageToken: pageToken, fields: fields)
         )
     }
 }

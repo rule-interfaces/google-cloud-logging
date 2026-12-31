@@ -57,11 +57,13 @@ extension GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.L
         public var pageToken: String?
         @Named("resourceNames")
         public var resourceNames: [String]?
+        public var fields: String?
 
-        public init(pageSize: Int32? = nil, pageToken: String? = nil, resourceNames: [String]? = nil) {
+        public init(pageSize: Int32? = nil, pageToken: String? = nil, resourceNames: [String]? = nil, fields: String? = nil) {
             self.pageSize = pageSize
             self.pageToken = pageToken
             self.resourceNames = resourceNames
+            self.fields = fields
         }
     }
 }

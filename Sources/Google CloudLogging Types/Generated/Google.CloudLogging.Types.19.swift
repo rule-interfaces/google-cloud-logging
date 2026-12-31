@@ -10,6 +10,7 @@ extension Google.CloudLogging {
         @Named("sqlQueryText")
         public var sqlQueryText: String?
 
+        @inline(never)
         public init(queryBuilder: Google.CloudLogging.QueryBuilderConfig? = nil, sqlQueryText: String? = nil) {
             self.queryBuilder = queryBuilder
             self.sqlQueryText = sqlQueryText

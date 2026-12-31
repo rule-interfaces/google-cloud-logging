@@ -1,33 +1,40 @@
-public import Google_CloudLogging_Contracts_1
+import Google_CloudLogging_Contracts_1
 public import Google_CloudLogging_Types
 
 extension Google.CloudLogging.Path.BillingAccount.Location.Bucket {
-    public struct Views: Sendable {
+    public struct Link: Sendable {
         package let contract: GoogleCloudLoggingContracts.API
         package let billingAccountId: String
         package let locationId: String
         package let bucketId: String
+        package let linkId: String
     }
 }
 
 extension Google.CloudLogging.Path.BillingAccount.Location.Bucket {
-    public var views: Google.CloudLogging.Path.BillingAccount.Location.Bucket.Views { .init(contract: contract, billingAccountId: billingAccountId, locationId: locationId, bucketId: bucketId) }
+    public func link(_ linkId: String) -> Google.CloudLogging.Path.BillingAccount.Location.Bucket.Link {
+        .init(contract: contract, billingAccountId: billingAccountId, locationId: locationId, bucketId: bucketId, linkId: linkId)
+    }
 }
 
-extension Google.CloudLogging.Path.BillingAccount.Location.Bucket.Views {
-    public func list(pageSize: Int32? = nil, pageToken: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.ListViewsResponse {
-        try await self.contract.billingAccounts.locations.buckets.views.list(
+extension Google.CloudLogging.Path.BillingAccount.Location.Bucket.Link {
+    public func get(fields: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Link {
+        try await self.contract.billingAccounts.locations.buckets.links.get(
             billingAccountId: self.billingAccountId,
             locationId: self.locationId,
             bucketId: self.bucketId,
-            GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.ListQuery(pageSize: pageSize, pageToken: pageToken)
+            linkId: self.linkId,
+            GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Links.Request.GetQuery(fields: fields)
         )
     }
 
-    public func create(
-        _ query: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.CreateQuery,
-        _ request: GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Views.Request.Create
-    ) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.LogView {
-        try await self.contract.billingAccounts.locations.buckets.views.create(billingAccountId: self.billingAccountId, locationId: self.locationId, bucketId: self.bucketId, query, request)
+    public func delete(fields: String? = nil) async throws(Google.CloudLogging.Failure) -> Google.CloudLogging.Operation {
+        try await self.contract.billingAccounts.locations.buckets.links.delete(
+            billingAccountId: self.billingAccountId,
+            locationId: self.locationId,
+            bucketId: self.bucketId,
+            linkId: self.linkId,
+            GoogleCloudLoggingContracts1.BillingAccounts.Locations.Buckets.Links.Request.DeleteQuery(fields: fields)
+        )
     }
 }
