@@ -39,6 +39,25 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 `.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
+## Start
+
+The client takes an access token. A server signs in with the key file of a service account, through the product `Google Identity Service` (trait `Service`); `http` is an `HTTP.Client`, and the session asks for a new token before the old one ends, so ask it for `access()` before each use:
+
+```swift
+let account = try Google.Identity.Service.Account(file: file)
+let session = Google.Identity.Service.Session(
+    account,
+    scope: "https://www.googleapis.com/auth/logging.write",
+    over: Google.Identity.Tokens(over: Google.Identity.client(over: http)),
+    clock: Clock.Wall { Time.Instant.realtime() }
+)
+let logging = Google.CloudLogging.API(over: try Google.CloudLogging.client(access: try await session.access(), over: http))
+```
+
+A program that runs at Google needs no key: `Google.Identity.Service.Session(over: Google.Identity.Metadata(over: Google.Identity.client(over: http)), clock: clock)`.
+
+`swift run --traits Generator "Google CloudLogging Generator" generate` writes the files again, and `coverage` in its place lists what is missing.
+
 ## Products
 
 - `Google CloudLogging` (library)
@@ -1272,25 +1291,10 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `RequestLog`, `LogLine`, `SourceLocation` and `SourceReference` (App Engine's request log, as it stands in `protoPayload`, which is read as open JSON), and `BucketMetadata`, `CopyLogEntriesMetadata`, `CopyLogEntriesResponse`, `LinkMetadata`, `LocationMetadata`, `CreateBucketRequest`, `UpdateBucketRequest`, `CreateLinkRequest` and `DeleteLinkRequest`: the description declares these messages, and no operation takes or gives them.
 - Reading a call of a parent of any kind as a server: `parent("projects", "p")` sends the same address as `project("p")`, and the address is read back as the call of the project, folder, organization or billing account that it names.
 - Regional addresses: the client takes an origin argument, such as `https://logging.europe-west4.rep.googleapis.com`.
-- Signing in: the client takes an access token, and [google-identity](https://github.com/rule-interfaces/google-identity) gives one. A server signs in with the key file of a service account, through the product `Google Identity Service` (trait `Service`); `http` is an `HTTP.Client`, and the session asks for a new token before the old one ends, so ask it for `access()` before each use:
-
-  ```swift
-  let account = try Google.Identity.Service.Account(file: file)
-  let session = Google.Identity.Service.Session(
-      account,
-      scope: "https://www.googleapis.com/auth/logging.write",
-      over: Google.Identity.Tokens(over: Google.Identity.client(over: http)),
-      clock: Clock.Wall { Time.Instant.realtime() }
-  )
-  let logging = Google.CloudLogging.API(over: try Google.CloudLogging.client(access: try await session.access(), over: http))
-  ```
-
-  A program that runs at Google needs no key: `Google.Identity.Service.Session(over: Google.Identity.Metadata(over: Google.Identity.client(over: http)), clock: clock)`.
+- Signing in: the client takes an access token, and [google-identity](https://github.com/rule-interfaces/google-identity) gives one.
 
 ## Notice
 
 This package is independent of Google: it is not made, checked or endorsed by the company.
 
 The files in the `Generated` folders are written by [rule-codes/openapi](https://github.com/rule-codes/openapi) from `Tests/Fixtures/openapi.json`, which [rule-codes/google-discovery](https://github.com/rule-codes/google-discovery) makes from Google's own description of the API. That description, `Tests/Fixtures/discovery.json`, is [`discoveries/logging.v2.json`](https://github.com/googleapis/discovery-artifact-manager/blob/master/discoveries/logging.v2.json) of googleapis/discovery-artifact-manager, unchanged by us. The weekly update copies it again, so the history of the file says when its copy was made. It keeps its own licence, Apache 2.0 (`Tests/Fixtures/LICENSE`); the AGPL and the commercial licence cover only what we add.
-
-`swift run --traits Generator "Google CloudLogging Generator" generate` writes the files again, and `coverage` in its place lists what is missing.
